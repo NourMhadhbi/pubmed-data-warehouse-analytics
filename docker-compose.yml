@@ -1,0 +1,116 @@
+
+services:
+
+  # 1. POSTGRESQL
+
+  postgres:
+    image: postgres:15
+    container_name: pubmed-postgres
+
+    env_file:
+      - .env
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+    restart: unless-stopped
+
+
+  # 2. PIPELINE ETL PYTHON
+
+  etl:
+    build:
+      context: .
+      dockerfile: etl/Dockerfile
+
+    container_name: pubmed-etl
+
+    env_file:
+      - .env
+
+    environment:
+      PGHOST: postgres
+      PGPORT: 5432
+      PGUSER: ${PGUSER}
+      PGPASSWORD: ${PGPASSWORD}
+      PGDATABASE: ${PGDATABASE}
+      DATA_DIR: /app/data
+      MPLBACKEND: Agg
+
+    volumes:
+      - ./data:/app/data:ro
+      - ./DW_PubMed_PostgreSQL.ipynb:/app/DW_PubMed_PostgreSQL.ipynb:ro
+      - ./resultats_dw_pg:/app/resultats_dw_pg
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+    restart: "no"
+
+  # 4. PGADMIN
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: pubmed-pgadmin
+
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@pubmed.com
+      PGADMIN_DEFAULT_PASSWORD: AdminPubmed2026!
+
+    ports:
+      - "5050:80"
+
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+    restart: unless-stopped
+  # 3. GRAFANA
+  grafana:
+    image: grafana/grafana:11.3.0
+    container_name: grafana-pubmed
+
+    ports:
+      - "3002:3000"
+
+    env_file:
+      - .env
+
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GF_SECURITY_ADMIN_USER}
+      GF_SECURITY_ADMIN_PASSWORD: ${GF_SECURITY_ADMIN_PASSWORD}
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_DEFAULT_THEME: light
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/pubmed.json
+
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+
+    depends_on:
+      etl:
+        condition: service_completed_successfully
+
+    restart: unless-stopped
+
+
+
+volumes:
+  postgres_data:
+  grafana_data:
+  pgadmin_data:

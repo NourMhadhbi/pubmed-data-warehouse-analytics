@@ -1,0 +1,1456 @@
+{
+  "id": null,
+  "uid": "pubmed-dw",
+  "title": "PubMed — Data Warehouse",
+  "tags": [
+    "PubMed",
+    "ETL",
+    "PostgreSQL",
+    "Data Warehouse"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "",
+  "time": {
+    "from": "2012-01-01T00:00:00.000Z",
+    "to": "2017-01-01T00:00:00.000Z"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Nombre total d’articles",
+      "datasource": {
+        "type": "postgres",
+        "uid": "pubmed-dw-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#4F81BD"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "datasource": {
+            "type": "postgres",
+            "uid": "pubmed-dw-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "SELECT COUNT(*)::bigint AS total_articles FROM dw.fact_publication"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "barchart",
+      "title": "Articles par année de publication (niveau Année)",
+      "datasource": {
+        "type": "postgres",
+        "uid": "pubmed-dw-pg"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 14,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "custom": {
+            "fillOpacity": 100,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "axisBorderShow": true,
+            "axisSoftMin": 0,
+            "axisGridShow": true
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#4F81BD"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "annee"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "vertical",
+        "xField": "annee",
+        "xTickLabelRotation": -45,
+        "xTickLabelSpacing": 0,
+        "showValue": "never",
+        "stacking": "none",
+        "groupWidth": 0.75,
+        "barWidth": 0.85,
+        "barRadius": 0,
+        "fullHighlight": false,
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        },
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "datasource": {
+            "type": "postgres",
+            "uid": "pubmed-dw-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "SELECT year::text AS annee, nb_articles::bigint AS articles FROM dw.vw_publications_par_annee ORDER BY year"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "barchart",
+      "title": "Roll-up : par décennie",
+      "datasource": {
+        "type": "postgres",
+        "uid": "pubmed-dw-pg"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "custom": {
+            "fillOpacity": 100,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "axisBorderShow": true,
+            "axisSoftMin": 0,
+            "axisGridShow": true
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#9BBB59"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "decennie"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "vertical",
+        "xField": "decennie",
+        "xTickLabelRotation": -30,
+        "xTickLabelSpacing": 0,
+        "showValue": "never",
+        "stacking": "none",
+        "groupWidth": 0.75,
+        "barWidth": 0.85,
+        "barRadius": 0,
+        "fullHighlight": false,
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        },
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "datasource": {
+            "type": "postgres",
+            "uid": "pubmed-dw-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "SELECT (FLOOR(year/10)*10)::int::text || '-' || (FLOOR(year/10)*10+9)::int::text AS decennie, SUM(nb_articles)::bigint AS articles\nFROM dw.vw_publications_par_annee\nGROUP BY FLOOR(year/10)\nORDER BY FLOOR(year/10)"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "type": "stat",
+      "title": "",
+      "datasource": {
+        "type": "postgres",
+        "uid": "pubmed-dw-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 24,
+        "h": 2
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^insight$/"
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "text": {
+          "valueSize": 16
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "datasource": {
+            "type": "postgres",
+            "uid": "pubmed-dw-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "SELECT 'Insight : pic de production en ' || year::text || ' avec ' || nb_articles::text || ' articles (' || ROUND(100.0*nb_articles/SUM(nb_articles) OVER (),1)::text || '% du corpus).' AS insight\nFROM dw.vw_publications_par_annee\nORDER BY nb_articles DESC\nLIMIT 1"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "table",
+      "title": "Drill-down année → trimestre (date de saisie)",
+      "datasource": {
+        "type": "postgres",
+        "uid": "pubmed-dw-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 10,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "color": {
+            "mode": "continuous-YlRd"
+          },
+          "custom": {
+            "align": "center",
+            "cellOptions": {
+              "type": "color-background",
+              "mode": "basic"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Année"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "text"
+                }
+              },
+              {
+                "id": "custom.align",
+                "value": "left"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "lg",
+        "footer": {
+          "show": false
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "datasource": {
+            "type": "postgres",
+            "uid": "pubmed-dw-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "SELECT d.year::text AS \"Année\",\n  NULLIF(COUNT(*) FILTER (WHERE d.quarter_label = 'T1'),0)::bigint AS \"T1\",\n  NULLIF(COUNT(*) FILTER (WHERE d.quarter_label = 'T2'),0)::bigint AS \"T2\",\n  NULLIF(COUNT(*) FILTER (WHERE d.quarter_label = 'T3'),0)::bigint AS \"T3\",\n  NULLIF(COUNT(*) FILTER (WHERE d.quarter_label = 'T4'),0)::bigint AS \"T4\"\nFROM dw.fact_publication f\nJOIN dw.vw_dim_date d ON d.date_key = f.date_entry_key\nWHERE d.date_key <> -1\nGROUP BY d.year\nORDER BY d.year"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "barchart",
+      "title": "Pivot : articles par année et groupe de statut d'indexation",
+      "datasource": {
+        "type": "postgres",
+        "uid": "pubmed-dw-pg"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 10,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "custom": {
+            "fillOpacity": 100,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "axisBorderShow": true,
+            "axisSoftMin": 0,
+            "axisGridShow": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "En cours / éditeur"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#3182BD"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Indexé MEDLINE"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#A1D99B"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Non indexé MEDLINE"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#D9D9D9"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "annee"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "vertical",
+        "xField": "annee",
+        "xTickLabelRotation": -90,
+        "xTickLabelSpacing": 0,
+        "showValue": "never",
+        "stacking": "normal",
+        "groupWidth": 0.75,
+        "barWidth": 0.85,
+        "barRadius": 0,
+        "fullHighlight": false,
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "right",
+          "calcs": []
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "datasource": {
+            "type": "postgres",
+            "uid": "pubmed-dw-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "SELECT y.year::text AS annee,\n  COUNT(*) FILTER (WHERE s.indexing_group = 'En cours / éditeur')::bigint AS \"En cours / éditeur\",\n  COUNT(*) FILTER (WHERE s.indexing_group = 'Indexé MEDLINE')::bigint AS \"Indexé MEDLINE\",\n  COUNT(*) FILTER (WHERE s.indexing_group = 'Non indexé MEDLINE')::bigint AS \"Non indexé MEDLINE\"\nFROM dw.fact_publication f\nJOIN dw.vw_dim_status s ON s.status_key = f.status_key\nJOIN dw.dim_year y ON y.year_key = f.pub_year_key\nWHERE y.year_key <> -1\nGROUP BY y.year\nORDER BY y.year"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "barchart",
+      "title": "Slice : top 10 des revues (articles en anglais)",
+      "datasource": {
+        "type": "postgres",
+        "uid": "pubmed-dw-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 19,
+        "w": 12,
+        "h": 10
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "custom": {
+            "fillOpacity": 100,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "axisBorderShow": true,
+            "axisSoftMin": 0,
+            "axisGridShow": true
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#7E66A6"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "revue"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "revue",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "showValue": "never",
+        "stacking": "none",
+        "groupWidth": 0.75,
+        "barWidth": 0.85,
+        "barRadius": 0,
+        "fullHighlight": false,
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        },
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "datasource": {
+            "type": "postgres",
+            "uid": "pubmed-dw-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "SELECT j.journal_name AS revue, COUNT(*)::bigint AS articles\nFROM dw.fact_publication f\nJOIN dw.dim_journal j ON j.journal_key = f.journal_key\nJOIN dw.dim_language l ON l.language_key = f.language_key\nWHERE l.language_name = 'Anglais' AND j.journal_key <> -1\nGROUP BY j.journal_key, j.journal_name\nORDER BY articles DESC\nLIMIT 10"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "table",
+      "title": "Dice : top 8 revues × années",
+      "datasource": {
+        "type": "postgres",
+        "uid": "pubmed-dw-pg"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 19,
+        "w": 12,
+        "h": 10
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "color": {
+            "mode": "continuous-YlRd"
+          },
+          "custom": {
+            "align": "center",
+            "cellOptions": {
+              "type": "color-background",
+              "mode": "basic"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Revue"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "text"
+                }
+              },
+              {
+                "id": "custom.align",
+                "value": "left"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "lg",
+        "footer": {
+          "show": false
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "datasource": {
+            "type": "postgres",
+            "uid": "pubmed-dw-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "WITH top8 AS (\n  SELECT journal_key FROM dw.fact_publication\n  WHERE journal_key <> -1\n  GROUP BY journal_key ORDER BY COUNT(*) DESC LIMIT 8\n)\nSELECT j.journal_name AS \"Revue\",\n  COUNT(*) FILTER (WHERE y.year = 2013)::bigint AS \"2013\",\n  COUNT(*) FILTER (WHERE y.year = 2014)::bigint AS \"2014\",\n  COUNT(*) FILTER (WHERE y.year = 2015)::bigint AS \"2015\",\n  COUNT(*) FILTER (WHERE y.year = 2016)::bigint AS \"2016\"\nFROM dw.fact_publication f\nJOIN dw.dim_journal j ON j.journal_key = f.journal_key\nJOIN dw.dim_year y ON y.year_key = f.pub_year_key\nWHERE f.journal_key IN (SELECT journal_key FROM top8) AND y.year_key <> -1\nGROUP BY j.journal_name\nORDER BY j.journal_name"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "barchart",
+      "title": "Top 10 pays : entier vs fractionnaire",
+      "datasource": {
+        "type": "postgres",
+        "uid": "pubmed-dw-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 29,
+        "w": 12,
+        "h": 10
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "custom": {
+            "fillOpacity": 100,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "axisBorderShow": true,
+            "axisSoftMin": 0,
+            "axisGridShow": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "comptage_entier"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#C0504D"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Entier"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "comptage_fractionnaire"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#4F81BD"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Fractionnaire"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "pays"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "pays",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "showValue": "never",
+        "stacking": "none",
+        "groupWidth": 0.75,
+        "barWidth": 0.85,
+        "barRadius": 0,
+        "fullHighlight": false,
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "right",
+          "calcs": []
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "datasource": {
+            "type": "postgres",
+            "uid": "pubmed-dw-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "SELECT pays, comptage_entier::bigint AS comptage_entier, ROUND(comptage_fractionnaire::numeric,1) AS comptage_fractionnaire\nFROM dw.vw_pays_comptage\nWHERE pays <> 'Non identifié'\nORDER BY comptage_entier DESC\nLIMIT 10"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "type": "barchart",
+      "title": "Roll-up : pays → continent (fractionnaire)",
+      "datasource": {
+        "type": "postgres",
+        "uid": "pubmed-dw-pg"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 29,
+        "w": 12,
+        "h": 10
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "custom": {
+            "fillOpacity": 100,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "axisBorderShow": true,
+            "axisSoftMin": 0,
+            "axisGridShow": true
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#9BBB59"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "continent"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "continent",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "showValue": "never",
+        "stacking": "none",
+        "groupWidth": 0.75,
+        "barWidth": 0.85,
+        "barRadius": 0,
+        "fullHighlight": false,
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        },
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "datasource": {
+            "type": "postgres",
+            "uid": "pubmed-dw-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "SELECT continent, ROUND(SUM(comptage_fractionnaire)::numeric,1) AS articles_fractionnaires\nFROM dw.vw_pays_comptage\nWHERE continent <> 'Non identifié'\nGROUP BY continent\nORDER BY articles_fractionnaires DESC"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "Tendance des 5 mots-clés les plus fréquents",
+      "datasource": {
+        "type": "postgres",
+        "uid": "pubmed-dw-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 39,
+        "w": 24,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "showPoints": "always",
+            "pointSize": 8,
+            "fillOpacity": 0,
+            "spanNulls": true,
+            "axisLabel": "Nombre d'articles",
+            "axisSoftMin": 0,
+            "axisPlacement": "auto"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "cancer"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#1F77B4"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "prostate"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF7F0E"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "prostate cancer"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#2CA02C"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "prostatic neoplasms"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#D62728"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "radical prostatectomy"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#9467BD"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "datasource": {
+            "type": "postgres",
+            "uid": "pubmed-dw-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "SELECT make_date(year::int,1,1)::timestamp AS time,\n  COALESCE(SUM(nb_articles) FILTER (WHERE keyword = 'cancer'),0)::bigint AS \"cancer\",\n  COALESCE(SUM(nb_articles) FILTER (WHERE keyword = 'prostate'),0)::bigint AS \"prostate\",\n  COALESCE(SUM(nb_articles) FILTER (WHERE keyword = 'prostate cancer'),0)::bigint AS \"prostate cancer\",\n  COALESCE(SUM(nb_articles) FILTER (WHERE keyword = 'prostatic neoplasms'),0)::bigint AS \"prostatic neoplasms\",\n  COALESCE(SUM(nb_articles) FILTER (WHERE keyword = 'radical prostatectomy'),0)::bigint AS \"radical prostatectomy\"\nFROM dw.vw_mots_cles_par_annee\nGROUP BY year\nORDER BY year"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "table",
+      "title": "Auteurs les plus prolifiques — Top 10",
+      "datasource": {
+        "type": "postgres",
+        "uid": "pubmed-dw-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 48,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {}
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "annee"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "pmid"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "n_authors"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "nb_articles"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "datasource": {
+            "type": "postgres",
+            "uid": "pubmed-dw-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "SELECT auteur, nb_articles, premier_auteur, dernier_auteur, contribution_fractionnaire\nFROM dw.vw_auteurs_prolifiques\nORDER BY nb_articles DESC, contribution_fractionnaire DESC\nLIMIT 10"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "table",
+      "title": "Complétude de l’information par année (%)",
+      "datasource": {
+        "type": "postgres",
+        "uid": "pubmed-dw-pg"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 48,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {}
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "annee"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "pmid"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "n_authors"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "nb_articles"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "datasource": {
+            "type": "postgres",
+            "uid": "pubmed-dw-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "SELECT year::text AS annee, pct_resume, pct_doi, pct_pmc\nFROM dw.vw_completude_par_annee\nORDER BY year"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "barchart",
+      "title": "Top 5 mots-clés",
+      "datasource": {
+        "type": "postgres",
+        "uid": "pubmed-dw-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 56,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "custom": {
+            "fillOpacity": 100,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "axisBorderShow": true,
+            "axisSoftMin": 0,
+            "axisGridShow": true
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#4F81BD"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "mot_cle"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "mot_cle",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "showValue": "never",
+        "stacking": "none",
+        "groupWidth": 0.75,
+        "barWidth": 0.85,
+        "barRadius": 0,
+        "fullHighlight": false,
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        },
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "datasource": {
+            "type": "postgres",
+            "uid": "pubmed-dw-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "SELECT keyword AS mot_cle, SUM(nb_articles)::int AS articles\nFROM dw.vw_mots_cles_par_annee\nGROUP BY keyword\nORDER BY articles DESC\nLIMIT 5"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "table",
+      "title": "Drill-through : articles individuels (revue la plus productive, dernière année)",
+      "datasource": {
+        "type": "postgres",
+        "uid": "pubmed-dw-pg"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 56,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {}
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "annee"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "pmid"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "n_authors"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "nb_articles"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "datasource": {
+            "type": "postgres",
+            "uid": "pubmed-dw-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "WITH revue_top AS (\n  SELECT journal_name FROM dw.vw_top_revues ORDER BY rang LIMIT 1\n), derniere_annee AS (\n  SELECT MAX(v.pub_year) AS annee, v.journal_name\n  FROM dw.vw_publication_detail v\n  JOIN revue_top r ON r.journal_name = v.journal_name\n  GROUP BY v.journal_name\n)\nSELECT v.pmid, v.doi, v.n_authors, v.abstract_len_words, v.dq_flags,\n       'https://pubmed.ncbi.nlm.nih.gov/' || v.pmid::text || '/' AS lien_pubmed\nFROM dw.vw_publication_detail v\nJOIN derniere_annee a ON a.journal_name = v.journal_name AND a.annee = v.pub_year\nORDER BY v.pmid\nLIMIT 10"
+        }
+      ]
+    }
+  ],
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "links": [],
+  "description": "Dashboard analytique PubMed alimenté par les vues du Data Warehouse PostgreSQL. Datasource attendue : UID pubmed-dw-pg.",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "liveNow": false,
+  "weekStart": ""
+}

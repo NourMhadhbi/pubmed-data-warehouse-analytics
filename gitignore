@@ -1,0 +1,5 @@
+.env
+__pycache__/
+.ipynb_checkpoints/
+resultats_dw/
+resultats_dw_pg/
